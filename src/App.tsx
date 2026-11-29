@@ -71,11 +71,14 @@ const Nav: React.FC = () => {
           <button onClick={() => go('preise')} className="px-4 py-2.5 rounded-xl bg-[#1A1A1A] text-white text-sm font-black">Tarif wählen</button>
         </div>
 
-        <button className="xl:hidden p-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menü öffnen">
+        <div className="xl:hidden flex items-center gap-3">
+          <PortalAccount mobile {...accountProps} />
+        <button className="p-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menü öffnen" aria-expanded={menuOpen}>
           <div className="w-5 h-0.5 bg-black mb-1" />
           <div className="w-5 h-0.5 bg-black mb-1" />
           <div className="w-5 h-0.5 bg-black" />
         </button>
+        </div>
       </div>
 
       {menuOpen && (
@@ -87,7 +90,6 @@ const Nav: React.FC = () => {
           <button onClick={() => go('vergleich')} className="block text-sm font-bold">Vergleich</button>
           <button onClick={() => go('faq')} className="block text-sm font-bold">FAQ</button>
           <a href={APP_BASE} className="block text-sm font-bold">App öffnen</a>
-          <PortalAccount mobile {...accountProps} />
         </div>
       )}
     </nav>
