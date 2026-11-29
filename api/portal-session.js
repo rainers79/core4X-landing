@@ -38,6 +38,7 @@ export function projectAccount(user) {
     email: str(user.user_email || user.email),
     organizations,
     personalLicense,
+    isPlatformAdmin: user.is_platform_admin === true,
   };
 }
 async function upstream(path, init = {}) {
@@ -109,6 +110,26 @@ export default async function handler(req, res) {
       return send(502, { error: 'Kontodaten sind derzeit nicht verfügbar.' });
     }
     const account = projectAccount(me.data);
+    if (req.method === 'GET' && req.query?.view === 'admin') {
+      if (!account.isPlatformAdmin) return send(403, { error: 'Kein Zugriff auf die Plattformadministration.' });
+      // Revalidate the platform role on every request; never trust a browser flag.
+      let counts = null;
+      try {
+        const overview = await upstream('/core4x/v1/operator/overview', {
+          headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
+        });
+        if (overview.ok && overview.data?.success && overview.data?.counts) {
+          const keys = ['organizations_total', 'organizations_active', 'organizations_basic', 'organizations_pro', 'organizations_business', 'licenses_expired', 'licenses_expiring', 'prereg_pending'];
+          counts = Object.fromEntries(keys.filter(key => Number.isSafeInteger(overview.data.counts[key]) && overview.data.counts[key] >= 0).map(key => [key, overview.data.counts[key]]));
+        }
+      } catch { /* Keep secure navigation available if the statistics service is down. */ }
+      return send(200, { admin: { counts, links: {
+        scc: 'https://monitor.core4xapp.com',
+        operator: 'https://operator.core4xapp.com',
+        orders: 'https://operator.core4xapp.com/?tab=orders',
+        tickets: 'https://operator.core4xapp.com/?tab=tickets',
+      } } });
+    }
     if (req.method === 'POST') res.setHeader('Set-Cookie', cookie(token, 3600));
     return send(200, { account });
   } catch {
