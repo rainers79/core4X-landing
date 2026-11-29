@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
+import PortalAdmin from './PortalAdmin'
 import PortalAccount, { type Account } from './PortalAccount'
 
 const BANK_TRANSFER_TEST_MODE = new URLSearchParams(window.location.search).get('test') === 'bank-transfer'
@@ -41,7 +42,16 @@ const Nav: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [account, setAccount] = useState<Account | null>(null)
-  const accountProps = { open: accountOpen, onOpen: () => { setMenuOpen(false); setAccountOpen(true) }, onClose: () => setAccountOpen(false), account, onAccount: setAccount }
+  const [adminOpen, setAdminOpen] = useState(false)
+  const closeAdmin = useCallback(() => setAdminOpen(false), [])
+  const adminDenied = useCallback((signedOut: boolean) => {
+    setAdminOpen(false)
+    setAccount(current => signedOut || !current ? null : { ...current, isPlatformAdmin: false })
+    setAccountOpen(true)
+  }, [])
+  const openAdmin = () => { setMenuOpen(false); setAccountOpen(false); setAdminOpen(true) }
+  const adminButton = account?.isPlatformAdmin ? <button type="button" onClick={openAdmin} className="text-sm font-black text-[#77663C] whitespace-nowrap">Administration</button> : null
+  const accountProps = { open: accountOpen, onOpen: () => { setMenuOpen(false); setAccountOpen(true) }, onClose: () => setAccountOpen(false), account, onAccount: setAccount, onAdmin: openAdmin }
 
   const go = (id: string) => {
     scrollToSection(id)
@@ -66,6 +76,7 @@ const Nav: React.FC = () => {
         </div>
 
         <div className="hidden xl:flex items-center gap-2">
+          {adminButton}
           <PortalAccount {...accountProps} />
           <a href={APP_BASE} className="px-4 py-2.5 rounded-xl text-sm font-black text-black/65 hover:text-black">App öffnen</a>
           <button onClick={() => go('preise')} className="px-4 py-2.5 rounded-xl bg-[#1A1A1A] text-white text-sm font-black">Tarif wählen</button>
@@ -90,8 +101,10 @@ const Nav: React.FC = () => {
           <button onClick={() => go('vergleich')} className="block text-sm font-bold">Vergleich</button>
           <button onClick={() => go('faq')} className="block text-sm font-bold">FAQ</button>
           <a href={APP_BASE} className="block text-sm font-bold">App öffnen</a>
+          {adminButton}
         </div>
       )}
+      {adminOpen && account?.isPlatformAdmin && <PortalAdmin onClose={closeAdmin} onUnauthorized={adminDenied} />}
     </nav>
   )
 }
