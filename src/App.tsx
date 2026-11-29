@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import PortalAccount, { type Account } from './PortalAccount'
 
 const BANK_TRANSFER_TEST_MODE = new URLSearchParams(window.location.search).get('test') === 'bank-transfer'
 
@@ -38,6 +39,9 @@ const Modal: React.FC<{ title: string; onClose: () => void; children: React.Reac
 
 const Nav: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [account, setAccount] = useState<Account | null>(null)
+  const accountProps = { open: accountOpen, onOpen: () => { setMenuOpen(false); setAccountOpen(true) }, onClose: () => setAccountOpen(false), account, onAccount: setAccount }
 
   const go = (id: string) => {
     scrollToSection(id)
@@ -52,7 +56,7 @@ const Nav: React.FC = () => {
           <span className="text-xl font-black tracking-tight">Core<span className="text-[#B5A47A]">4X</span></span>
         </button>
 
-        <div className="hidden md:flex items-center gap-7">
+        <div className="hidden xl:flex items-center gap-4">
           <button onClick={() => go('preise')} className="text-sm font-bold text-black/55 hover:text-black">Tarife</button>
           <button onClick={() => go('features')} className="text-sm font-bold text-black/55 hover:text-black">Funktionen</button>
           <button onClick={() => go('download')} className="text-sm font-bold text-black/55 hover:text-black">Download</button>
@@ -61,20 +65,24 @@ const Nav: React.FC = () => {
           <button onClick={() => go('faq')} className="text-sm font-bold text-black/55 hover:text-black">FAQ</button>
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden xl:flex items-center gap-2">
+          <PortalAccount {...accountProps} />
           <a href={APP_BASE} className="px-4 py-2.5 rounded-xl text-sm font-black text-black/65 hover:text-black">App öffnen</a>
           <button onClick={() => go('preise')} className="px-4 py-2.5 rounded-xl bg-[#1A1A1A] text-white text-sm font-black">Tarif wählen</button>
         </div>
 
-        <button className="md:hidden p-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menü öffnen">
+        <div className="xl:hidden flex items-center gap-3">
+          <PortalAccount mobile {...accountProps} />
+        <button className="p-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menü öffnen" aria-expanded={menuOpen}>
           <div className="w-5 h-0.5 bg-black mb-1" />
           <div className="w-5 h-0.5 bg-black mb-1" />
           <div className="w-5 h-0.5 bg-black" />
         </button>
+        </div>
       </div>
 
       {menuOpen && (
-        <div className="md:hidden bg-[#F7F3E8] border-t border-black/5 px-5 py-5 space-y-4 shadow-lg">
+        <div className="xl:hidden bg-[#F7F3E8] border-t border-black/5 px-5 py-5 space-y-4 shadow-lg">
           <button onClick={() => go('preise')} className="block text-sm font-bold">Tarife</button>
           <button onClick={() => go('features')} className="block text-sm font-bold">Funktionen</button>
           <button onClick={() => go('download')} className="block text-sm font-bold">Download</button>
