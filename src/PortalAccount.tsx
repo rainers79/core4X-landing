@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 type License = { plan: string; type: string; status: string; expires: string }
-type Account = { name: string; username: string; email: string; organizations: (License & { id: number; name: string })[]; personalLicense: License | null }
+type Account = { name: string; username: string; email: string; organizations: (License & { id: number; name: string })[]; personalLicense: License | null; isPlatformAdmin: boolean }
 const endpoint = '/api/portal-session'
 const labels: Record<string, string> = { basic: 'Basic', pro: 'Pro', business: 'Business', free: 'Kostenlos', active: 'Aktiv', inactive: 'Inaktiv', expired: 'Abgelaufen', blocked: 'Gesperrt', trial: 'Testphase', paid: 'Bezahlt', manual: 'Manuell', gift: 'Geschenk', open: 'Offen', canceled: 'Gekündigt' }
 const label = (value: string) => value ? labels[value.toLowerCase()] || value : 'Nicht angegeben'
@@ -19,8 +19,8 @@ const LicenseDetails = ({ item }: { item: License }) => (
   </dl>
 )
 
-export default function PortalAccount({ mobile = false, open, onOpen, onClose, account, onAccount }: {
-  mobile?: boolean; open: boolean; onOpen: () => void; onClose: () => void; account: Account | null; onAccount: (value: Account | null) => void
+export default function PortalAccount({ mobile = false, open, onOpen, onClose, account, onAccount, onAdmin }: {
+  mobile?: boolean; open: boolean; onOpen: () => void; onClose: () => void; account: Account | null; onAccount: (value: Account | null) => void; onAdmin: () => void
 }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -87,6 +87,7 @@ export default function PortalAccount({ mobile = false, open, onOpen, onClose, a
             <p className="text-sm mt-1">{account.email}</p>
             <p className="text-sm text-black/60">{account.username}</p>
           </div>
+          {account.isPlatformAdmin && <button type="button" disabled={busy} onClick={onAdmin} className="w-full rounded-xl bg-[#1A1A1A] text-white py-3 font-black">Administration öffnen</button>}
           <h3 className="font-black">Meine Lizenzen</h3>
           {account.organizations.map(item => <div key={item.id} className="rounded-xl border border-black/10 p-4 space-y-3"><h4 className="font-bold break-words">{item.name}</h4><LicenseDetails item={item} /></div>)}
           {account.personalLicense && <div className="rounded-xl border border-black/10 p-4 space-y-3"><h4 className="font-bold">Persönliche Lizenz</h4><LicenseDetails item={account.personalLicense} /></div>}
