@@ -8,6 +8,8 @@ const API_BASE = 'https://api.core4xapp.com/wp-json/core4x/v1'
 const LATEST_DOWNLOAD_URL = import.meta.env.VITE_LATEST_DOWNLOAD_URL || 'https://play.google.com/store/apps/details?id=at.core4x.app'
 const BRAND_ICON = `${APP_BASE}/icon-512.png`
 const LATEST_VERSION = import.meta.env.VITE_LATEST_VERSION || 'Neueste Version'
+const PWA_UPDATE_URL = `${APP_BASE}/update.html`
+const PWA_UPDATE_DATE = '2026-11-29'
 
 const STRIPE_LINKS = {
   pro: import.meta.env.VITE_STRIPE_PRO_URL || '',
@@ -150,7 +152,7 @@ const DownloadUpdate: React.FC = () => (
             <div className="text-[11px] font-black uppercase tracking-[0.18em] text-[#D6C28B] mb-2">Download & Update</div>
             <h2 className="text-2xl md:text-4xl font-black tracking-[-0.035em]">Immer die aktuelle Core4X-Version.</h2>
             <p className="mt-3 max-w-2xl text-sm md:text-base text-white/55 leading-relaxed">
-              Hier kannst du die neueste verfügbare Version von Core4X herunterladen bzw. deine bestehende Installation aktualisieren.
+              Hier kannst du die neueste verfügbare Version von Core4X herunterladen bzw. deine bestehende Installation aktualisieren. Für eine installierte Web-App (PWA) nutze den separaten Aktualisierungslink. Die Android-App aus dem Play Store wird weiterhin über Google Play aktualisiert.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/[0.06] border border-white/10 px-3 py-2 text-xs font-bold text-white/65">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
@@ -168,6 +170,13 @@ const DownloadUpdate: React.FC = () => (
           >
             <span aria-hidden="true">↓</span>
             Neueste Version herunterladen
+          </a>
+          <a
+            href={PWA_UPDATE_URL}
+            className="inline-flex flex-col items-center justify-center gap-1 rounded-2xl bg-[#D6C28B] px-6 py-4 text-sm font-black text-black hover:-translate-y-0.5 transition-transform"
+          >
+            <span className="uppercase tracking-wide">Installierte Web-App aktualisieren</span>
+            <span className="text-xs font-semibold"><time dateTime={PWA_UPDATE_DATE}>Update vom 29.11.2026</time></span>
           </a>
           <a
             href={APP_BASE}
