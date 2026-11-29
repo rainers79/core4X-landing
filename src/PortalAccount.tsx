@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 type License = { plan: string; type: string; status: string; expires: string }
 type Account = { name: string; username: string; email: string; organizations: (License & { id: number; name: string })[]; personalLicense: License | null }
@@ -61,8 +62,8 @@ export default function PortalAccount({ mobile = false, open, onOpen, onClose, a
   const button = <button type="button" onClick={onOpen} className={mobile ? 'block text-sm font-black text-[#77663C]' : 'px-3 py-2 rounded-xl bg-[#1A1A1A] text-white text-sm font-black whitespace-nowrap'}>{account ? 'Mein Konto' : 'Anmelden'}</button>
   if (mobile) return button
   return <>
-    <div className="hidden md:block">{button}</div>
-    {open && <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0">
+    <div className="hidden xl:block">{button}</div>
+    {open && createPortal(<div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => { if (!busy) { setPassword(''); setError(''); onClose() } }} />
       <section role="dialog" aria-modal="true" aria-labelledby="portal-title" className="relative z-10 bg-white rounded-[1.75rem] w-full max-w-lg max-h-[85vh] overflow-y-auto p-6 shadow-2xl">
         <div className="flex justify-between items-center gap-3 mb-5">
@@ -95,7 +96,7 @@ export default function PortalAccount({ mobile = false, open, onOpen, onClose, a
           <button type="button" disabled={busy} onClick={() => void request('DELETE')} className="w-full rounded-xl bg-[#1A1A1A] text-white py-3 font-black disabled:opacity-50">Abmelden</button>
         </div>}
       </section>
-    </div>}
+    </div>, document.body)}
   </>
 }
 export type { Account }
